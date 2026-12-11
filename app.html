@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><!-- fix: убран maximum-scale=1 (возвращён зум); iOS-автозум на полях ввода гасится font-size:16px ниже -->
+<meta name="description" content="Kortex — твой персональный ИИ">
+<title>Kortex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
+<style>
+:root{--bg:#fff;--side:#f9f9f9;--user:#f4f6f8;--text:#1a1a1a;--text2:#6b7280;--border:rgba(0,0,0,.05);--hover:#f0f0f0;--input:#f4f4f4;--glass:rgba(255,255,255,.8);--hdr:rgba(255,255,255,.8);--code:#f6f8fa;--codeb:#e1e4e8;--sk1:#f0f0f0;--sk2:#e4e4e4;--accent:#4D6BFE;--accent-h:#3B5BDB;--danger:#e5484d;--shadow:rgba(0,0,0,.06);--line:rgba(127,127,127,.3)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--side:#202020;--user:#2a2a2a;--text:#ececec;--text2:#9a9a9f;--border:rgba(255,255,255,.07);--hover:#2a2a2a;--input:#2a2a2a;--glass:rgba(26,26,26,.8);--hdr:rgba(26,26,26,.8);--code:#1e1e1e;--codeb:#2e2e30;--sk1:#202022;--sk2:#2e2e30;--shadow:rgba(0,0,0,.3)}}
+:root[data-theme=dark]{--bg:#1a1a1a;--side:#202020;--user:#2a2a2a;--text:#ececec;--text2:#9a9a9f;--border:rgba(255,255,255,.07);--hover:#2a2a2a;--input:#2a2a2a;--glass:rgba(26,26,26,.8);--hdr:rgba(26,26,26,.8);--code:#1e1e1e;--codeb:#2e2e30;--sk1:#202022;--sk2:#2e2e30;--shadow:rgba(0,0,0,.3)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;scrollbar-width:thin}
+html,body{height:100%}
+body{font:16px/1.7 "Inter",-apple-system,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;-webkit-font-smoothing:antialiased;transition:background .2s ease,color .2s ease}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;transition:transform .2s ease,color .2s ease,background .2s ease,opacity .2s ease,box-shadow .2s ease}
+@media(hover:hover){button:hover:not(:disabled){transform:scale(1.05)}button.newbtn:hover,button.set:hover,#attachMenu button:hover,.plan .btn:hover:not(:disabled){transform:scale(1.02)}}
+body button:active:not(:disabled),#attachMenu button:active{transform:scale(.9);transition-duration:.1s}
+button:focus-visible{outline:0;box-shadow:0 0 0 2px rgba(77,107,254,.5)}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{height:100%}
+header{position:fixed;top:0;left:0;right:0;z-index:3;transform:translateY(var(--vt,0px));height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0;display:flex;align-items:center;justify-content:space-between;background:var(--hdr);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+header .ib{width:40px;height:40px;font-size:20px;display:grid;place-items:center;border-radius:10px;color:var(--text2)}
+header .ib:hover{background:var(--hover);color:var(--accent)}
+#title{font-size:15px;font-weight:600;letter-spacing:-.01em;max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stream{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(56px + env(safe-area-inset-top) + 24px) 20px calc(210px + var(--kb,0px))}
+.wrap{max-width:720px;margin:0 auto}
+
+/* messages */
+.msg{margin-bottom:24px;animation:in .3s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.msg.user{display:flex;justify-content:flex-end}
+@keyframes userIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes aiIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.msg.user .b{background:var(--user);padding:12px 16px;border-radius:20px 20px 4px 20px;max-width:80%;white-space:pre-wrap;word-break:break-word}
+.fl{font-size:12px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fl span{opacity:.7}.fl img.th{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}
+.msg.ai{display:flex;align-items:flex-start;gap:12px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font:600 13px/28px "Inter",sans-serif;text-align:center;flex:none;margin-top:2px;user-select:none}
+.bd{flex:1;min-width:0}
+.c{word-break:break-word;line-height:1.7;background:none;border:0;box-shadow:none;padding:0}
+.c>:first-child{margin-top:0}.c>:last-child{margin-bottom:0}
+.c p{margin:0 0 16px;line-height:1.7}
+.c ul,.c ol{margin:0 0 16px;padding-left:24px}
+.c li{margin:4px 0}.c li>p{margin:0}.c li>ul,.c li>ol{margin:4px 0 0}
+.c strong{font-weight:600}
+.c a{color:var(--accent);text-decoration:none}.c a:hover{text-decoration:underline}
+.c h1,.c h2,.c h3{margin:24px 0 8px;line-height:1.3;font-weight:600;letter-spacing:-.02em}.c h1{font-size:1.35em}.c h2{font-size:1.2em}.c h3{font-size:1.08em}
+.c hr{border:0;border-top:1px solid rgba(127,127,127,.25);margin:24px 0}
+.c :not(pre)>code{font-family:"JetBrains Mono",monospace;font-size:.875em;background:rgba(127,127,127,.14);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.cb{position:relative;margin:0 0 16px}
+.c pre{margin:0;padding:16px;background:#1e1f22;color:#e6e6e6;border-radius:12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.c pre code{font:13px/1.6 "JetBrains Mono",monospace;background:none;padding:0;border-radius:0;white-space:pre;color:inherit}
+.cp{position:absolute;top:8px;right:8px;z-index:1;padding:3px 10px;font-size:12px;line-height:1.5;color:#a1a1aa;background:rgba(255,255,255,.08);border-radius:6px}
+.cp::before{content:attr(data-l)}
+.cp:hover{color:#fff;background:rgba(255,255,255,.14)}
+.tw{overflow-x:auto;margin:0 0 16px}
+.c table{border-collapse:collapse;width:100%;font-size:.95em}
+.c th,.c td{padding:8px 16px 8px 0;text-align:left;border:0;border-bottom:1px solid rgba(127,127,127,.2);vertical-align:top}
+.c th{font-weight:600;white-space:nowrap}
+.c tr:last-child td{border-bottom:0}
+.c blockquote{margin:0 0 16px;padding:0 0 0 16px;border-left:3px solid rgba(127,127,127,.3);color:var(--text2)}
+.c blockquote p:last-child{margin-bottom:0}
+.err{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--danger);font-size:14px}
+.acts{display:flex;gap:2px;margin-top:4px}
+.acts button{width:34px;height:34px;display:grid;place-items:center;font-size:20px;color:var(--text2);border-radius:8px}
+.acts button:hover{background:var(--hover);color:var(--accent)}
+.acts button.on{color:var(--accent)}
+.acts button[data-a=down].on{color:var(--danger)}
+@keyframes likepop{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+.acts button.pop svg{animation:likepop .3s ease}
+@keyframes chk{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.2)}100%{transform:scale(1)}}
+.acts button.chk svg{animation:chk .3s ease}
+
+/* skeleton */
+.sk{transition:opacity .2s ease}.sk.out{opacity:0}
+.sk div{height:12px;border-radius:6px;margin:12px 0;background:linear-gradient(90deg,var(--sk1) 25%,var(--sk2) 50%,var(--sk1) 75%) 0 0/200% 100%;animation:shimmer 1.1s ease-in-out infinite}
+.sk div:nth-child(1){width:90%}.sk div:nth-child(2){width:75%}.sk div:nth-child(3){width:85%}.sk div:nth-child(4){width:50%}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.empty{text-align:center;margin-top:16vh;color:var(--text2)}
+.empty b{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em;color:var(--text);margin-bottom:6px}
+
+/* scroll-down */
+#toBottom{position:fixed;left:50%;bottom:calc(150px + var(--kb,0px) + var(--sb,env(safe-area-inset-bottom)));width:34px;height:34px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:grid;place-items:center;z-index:5;box-shadow:0 4px 16px var(--shadow);opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .25s ease,transform .25s ease}
+#toBottom.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#toBottom.show:hover{transform:translate(-50%,0) scale(1.05)}
+#toBottom.show:active{transform:translate(-50%,0) scale(.92)}
+@keyframes bump{0%{transform:translate(-50%,0) scale(1)}35%{transform:translate(-50%,0) scale(.82)}70%{transform:translate(-50%,0) scale(1.12)}100%{transform:translate(-50%,0) scale(1)}}
+#toBottom.bump{animation:bump .4s cubic-bezier(.34,1.56,.64,1)}
+
+/* composer: плавающее «стекло» */
+.composer{position:fixed;left:0;right:0;bottom:var(--kb,0px);padding:0 16px calc(16px + var(--sb,env(safe-area-inset-bottom)));z-index:4;pointer-events:none}
+.composer::before{content:"";position:absolute;left:0;right:0;bottom:0;top:-28px;background:linear-gradient(transparent,var(--bg) 75%);z-index:-1}
+.composer>*{pointer-events:auto}
+#chips{max-width:720px;margin:0 auto 8px;display:flex;gap:6px;flex-wrap:wrap}
+#chips:empty{display:none}
+.chip{display:flex;align-items:center;gap:4px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:12px;padding:4px 4px 4px 10px;font-size:13px;max-width:200px;animation:in .2s ease-out both}
+.chip span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chip img{width:24px;height:24px;border-radius:6px;object-fit:cover;flex:none;margin-left:-4px}
+.chip button{width:22px;height:22px;display:grid;place-items:center;color:var(--text2);font-size:14px}
+.box{position:relative;max-width:720px;margin:0 auto;background:var(--input);border:1px solid var(--border);border-radius:24px;box-shadow:0 4px 24px var(--shadow);padding:10px 12px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s ease,box-shadow .2s ease}
+.box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(77,107,254,.1),0 4px 24px var(--shadow)}
+.box textarea{flex:none;width:100%;border:0;outline:0;background:transparent;resize:none;font:inherit;color:var(--text);max-height:140px;padding:4px 4px;line-height:1.5}
+.box textarea::placeholder{color:var(--text2)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+.plus{position:relative;z-index:2;width:32px;height:32px;font-size:20px;display:grid;place-items:center;color:var(--text2);flex:none;border-radius:50%}
+.plus:hover{color:var(--accent);background:var(--hover)}
+#attachMenu{display:none;position:absolute;left:0;bottom:calc(100% + 10px);flex-direction:column;min-width:190px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:6;transform-origin:0 100%}
+#attachMenu.show{display:flex;animation:menuIn .18s cubic-bezier(.2,.8,.2,1) both}
+@keyframes menuIn{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:none}}
+#attachMenu button{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:8px;font-size:15px;text-align:left}
+#attachMenu button:hover{background:var(--hover)}
+#attachMenu svg{width:20px;height:20px;color:var(--text2)}
+#send{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:18px;box-shadow:0 2px 8px rgba(77,107,254,.3);flex:none}
+#send:hover:not(:disabled){background:var(--accent-h)}
+#send:active:not(:disabled){transform:scale(.92)}
+#send:disabled{opacity:.35;box-shadow:none}
+@keyframes ripple{0%{box-shadow:0 0 0 0 rgba(77,107,254,.45),0 2px 8px rgba(77,107,254,.3)}100%{box-shadow:0 0 0 14px rgba(77,107,254,0),0 2px 8px rgba(77,107,254,.3)}}
+#send.rip{animation:ripple .5s ease-out}
+#send{margin-left:auto}#send svg{stroke-width:2}
+.tools{display:flex;align-items:center;gap:6px}
+.usage{max-width:720px;margin:6px auto 0;text-align:center;font-size:12px;line-height:1.4;color:var(--text2)}.usage:empty{display:none}
+.paybox{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0}.paybox:empty{display:none}.paybox img{width:200px;height:200px;border-radius:12px;background:#fff;padding:8px}.paybox a.btn{display:inline-flex;align-items:center;text-decoration:none}.paystat{text-align:center;margin:4px 0 0}.paystat:empty{display:none}
+.ib svg,.plus svg{width:24px;height:24px}.acts svg{width:20px;height:20px}.chip button svg{width:14px;height:14px}
+.tg{display:flex;align-items:center;gap:5px;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:16px;background:transparent;color:var(--text2);font-size:13px;font-weight:500;white-space:nowrap;transition:color .2s ease,background .2s ease,border-color .2s ease,transform .2s ease}
+.tg svg{width:16px;height:16px;transition:color .2s ease}
+@media(hover:hover){.tg:hover{color:var(--text);background:var(--hover)}}
+.tg.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media(hover:hover){.tg.on:hover{background:var(--accent-h);border-color:var(--accent-h);color:#fff}}
+@keyframes bnc{0%{transform:scale(1)}30%{transform:scale(.9)}65%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes tgp{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+.bnc{animation:bnc .35s ease}.tgp{animation:tgp .3s ease}
+
+/* sidebar */
+#ov{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:9}
+#side{position:fixed;top:0;bottom:0;left:0;width:280px;max-width:85vw;background:var(--side);transform:translateX(-100%);transition:transform .3s cubic-bezier(.3,.8,.3,1);z-index:10;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));border-right:1px solid var(--border)}
+body.open #side{transform:none}body.open #ov{opacity:.4;pointer-events:auto}
+.logo{font-size:20px;font-weight:600;letter-spacing:-.02em;padding:0 8px 16px}
+.newbtn{background:var(--hover);border-radius:10px;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:500;font-size:15px;margin-bottom:10px}
+.newbtn:hover{background:var(--border)}
+#q{width:100%;height:38px;border:0;outline:0;border-radius:10px;background:var(--input);padding:0 12px;font:inherit;font-size:14px;color:var(--text);margin-bottom:10px;transition:box-shadow .2s ease}
+#q:focus,.card textarea:focus{box-shadow:0 0 0 3px rgba(77,107,254,.18)}
+#list{flex:1;overflow-y:auto}
+.item{height:40px;border-radius:8px;display:flex;align-items:center;padding:0 10px;gap:6px;cursor:pointer;font-size:14px;transition:background .2s ease,transform .2s ease}
+.item:hover,.item.cur{background:var(--hover)}
+.item:hover{transform:translateX(2px)}
+.item span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item button{color:var(--text2);font-size:20px;opacity:0}
+.item:hover button{opacity:.8}
+@media(hover:none){.item button{opacity:.7}}
+.foot{display:flex;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.set{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 8px;border-radius:10px;color:var(--text2);font-size:14px;white-space:nowrap}
+.set:hover{color:var(--text);background:var(--hover)}
+.set.sub{color:var(--accent)}
+.set.sub:hover{color:var(--accent-h)}
+
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.modal.show{opacity:1;pointer-events:auto}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:24px;width:100%;max-width:420px;box-shadow:0 12px 40px rgba(0,0,0,.18);opacity:0;transform:scale(.9);transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .25s ease}
+.modal.show .card{opacity:1;transform:scale(1)}
+.card h3{margin-bottom:8px;font-weight:600;letter-spacing:-.02em}.card p{color:var(--text2);font-size:14px;margin-bottom:12px;line-height:1.5}
+.card textarea{width:100%;height:130px;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--input);color:var(--text);font:inherit;font-size:15px;resize:none;outline:0}
+.card select{width:100%;height:40px;border:1px solid var(--border);border-radius:10px;background:var(--input);color:var(--text);font:inherit;font-size:15px;padding:0 10px;outline:0}
+.row{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.btn{height:38px;padding:0 16px;border-radius:10px;background:var(--hover);font-size:15px}
+.btn.p{background:var(--text);color:var(--bg)}
+.btn.acc{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(77,107,254,.3)}
+.btn.acc:hover:not(:disabled){background:var(--accent-h)}
+.btn:disabled{background:var(--hover);color:var(--text2);opacity:.7;cursor:default;box-shadow:none}
+
+/* pricing */
+.card.wide{max-width:960px;max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+.price-head{text-align:center;margin-bottom:20px}
+.price-head h3{font-size:22px;margin-bottom:4px}
+.price-head p{margin:0}
+.plans{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:620px){.plans{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.plans{grid-template-columns:repeat(4,1fr)}}
+.plan{position:relative;display:flex;flex-direction:column;padding:20px 18px;border:1px solid var(--border);border-radius:16px;background:var(--side);box-shadow:0 4px 16px var(--shadow)}
+.plan.pop{border:2px solid var(--accent);background:var(--bg);box-shadow:0 8px 28px rgba(77,107,254,.18)}
+.plan .badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:2px 12px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;line-height:1.6;white-space:nowrap}
+.plan h4{font-size:16px;font-weight:600;margin-bottom:6px}
+.plan .pr{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin-bottom:14px}
+.plan .pr small{font-size:13px;font-weight:400;color:var(--text2);letter-spacing:0}
+.plan ul{list-style:none;padding:0;margin:0 0 18px;flex:1}
+.plan li{position:relative;padding-left:22px;margin:0 0 8px;font-size:14px;line-height:1.45}
+.plan li::before{content:"✓";position:absolute;left:0;top:0;color:var(--accent);font-weight:600}
+.plan .btn{width:100%}
+.price-note{text-align:center;color:var(--text2);font-size:14px;margin:20px 0 0}
+.card.wide .row{justify-content:center;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(164px + var(--kb,0px) + var(--sb,env(safe-area-inset-bottom)));transform:translate(-50%,10px);opacity:0;background:#222;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;transition:opacity .2s,transform .2s;z-index:30;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(pointer:coarse){#q,.card textarea,.card select{font-size:16px}} /* fix: без maximum-scale iOS не должен зумить при фокусе */
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="ib" id="menu" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div id="title">Новый чат</div>
+    <div style="display:flex"><button class="ib" id="sysBtn" aria-label="Системная инструкция"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button><button class="ib" id="new" aria-label="Новый чат"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  </header>
+  <div id="stream"><div class="wrap" id="msgs"></div></div>
+</div>
+<button id="toBottom" aria-label="Вниз"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+
+<div class="composer">
+  <div id="chips"></div>
+  <div class="box">
+    <div id="attachMenu" role="menu">
+      <button type="button" role="menuitem" data-k="photo"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Фото</button>
+      <button type="button" role="menuitem" data-k="file"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Файл</button>
+      <button type="button" role="menuitem" data-k="camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Камера</button>
+    </div>
+    <input type="file" id="fi" class="vh" tabindex="-1" aria-hidden="true" multiple accept="image/*,.txt,.md,.json,.csv,.js,.ts,.py,.html,.css,.xml,.log">
+    <textarea id="inp" rows="1" placeholder="Напишите сообщение"></textarea>
+    <div class="tools">
+      <button type="button" class="plus" id="plus" aria-label="Вложение" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></button>
+      <button type="button" class="tg" id="tgThink" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg><span>Рассуждение</span></button>
+      <button type="button" class="tg" id="tgSearch" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Поиск</span></button>
+      <button id="send" disabled aria-label="Отправить"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+  </div>
+  <div class="usage" id="usage"></div><!-- fix: остаток токенов из кэша сервера -->
+</div>
+
+<div id="ov"></div>
+<aside id="side">
+  <div class="logo">Kortex</div>
+  <button class="newbtn" id="new2"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg>Новый чат</button>
+  <input id="q" placeholder="Поиск по чатам">
+  <div id="list"></div>
+  <div class="foot">
+    <button class="set" id="settings"><svg viewBox="0 0 24 24" style="width:22px;height:22px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Настройки</button>
+    <button class="set sub" id="subBtn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:22px;height:22px"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>Подписка</button>
+  </div>
+</aside>
+
+<div class="modal" id="mSet"><div class="card">
+  <h3>Настройки</h3><p>Общая системная инструкция</p>
+  <textarea id="sys" placeholder="Например: отвечай кратко и по-русски"></textarea>
+  <p style="margin-top:12px">Тема</p>
+  <select id="theme"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select>
+  <p style="margin-top:12px;font-size:11px;opacity:.6">ID: <span id="uidTxt"></span></p><!-- fix: ID пользователя -->
+  <div class="row"><button class="btn" id="sysX">Отмена</button><button class="btn p" id="sysOk">Сохранить</button></div>
+</div></div>
+<div class="modal" id="mSys"><div class="card">
+  <h3>Инструкция для этого чата</h3><p>Если пусто, используется общая инструкция из настроек.</p>
+  <textarea id="sys2" placeholder="Например: объясняй как для новичка"></textarea>
+  <div class="row"><button class="btn" id="sys2X">Отмена</button><button class="btn p" id="sys2Ok">Сохранить</button></div>
+</div></div>
+<div class="modal" id="mLim"><div class="card">
+  <h3>Дневной лимит исчерпан</h3><p id="limTxt">Вы исчерпали дневной лимит токенов. Он обновится завтра. Чтобы увеличить лимит, оформите подписку.</p>
+  <div class="row"><button class="btn" id="limOk">Закрыть</button><button class="btn p" id="limPro">Купить Pro</button></div>
+</div></div>
+<div class="modal" id="mPrice"><div class="card wide" role="dialog" aria-labelledby="priceT">
+  <div class="price-head"><h3 id="priceT">Тарифы Kortex</h3><p>Выберите подходящий план</p></div>
+  <div class="plans">
+    <div class="plan">
+      <h4>Free</h4>
+      <div class="pr">0 ₽</div>
+      <ul><li>30 000 токенов в день</li><li>Память 20 сообщений</li><li>Модель deepseek-chat</li></ul><!-- fix: новые тарифы -->
+      <button class="btn" data-plan="free" disabled>Текущий тариф</button>
+    </div>
+    <div class="plan">
+      <h4>Light</h4>
+      <div class="pr">149 ₽ <small>/мес</small></div>
+      <ul><li>150 000 токенов в день</li><li>Память 50 сообщений</li><li>Модель deepseek-chat</li></ul><!-- fix -->
+      <button class="btn acc" data-plan="light">Выбрать</button>
+    </div>
+    <div class="plan pop">
+      <span class="badge">Популярный</span>
+      <h4>Pro</h4>
+      <div class="pr">299 ₽ <small>/мес</small></div>
+      <ul><li>200 000 токенов в день</li><li>Память 100 сообщений</li><li>Модель deepseek-reasoner для сложных задач</li></ul><!-- fix -->
+      <button class="btn acc" data-plan="pro">Выбрать</button>
+    </div>
+    <div class="plan">
+      <h4>Ultra</h4>
+      <div class="pr">599 ₽ <small>/мес</small></div>
+      <ul><li>Огромный лимит: 500 000 токенов в день</li><li>Память 200 сообщений</li><li>Модель deepseek-reasoner</li></ul><!-- fix: конкретные цифры вместо безлимита -->
+      <button class="btn acc" data-plan="ultra">Выбрать</button>
+    </div>
+  </div>
+  <p class="price-note">Оплата через ЮMoney. Подписка действует 30 дней. После оплаты нажмите «Я оплатил». <!-- fix --></p><!-- fix: оплата включена -->
+  <div class="row"><button class="btn" id="priceX">Закрыть</button><button class="btn p" id="paidBtn">Я оплатил</button></div><!-- fix: ручная проверка статуса -->
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* fix: лимиты теперь в ТОКЕНАХ и считаются только на сервере. Клиент токены не считает: он хранит в localStorage[kortex_usage]
+   кэш последнего состояния {d, remaining, limit, resetAt}, пришедший с сервера (заголовки X-Usage-*, SSE event: usage, тело 429),
+   и использует его лишь как UX-подсказку (подпись остатка, модалка до запроса). Финальное решение — всегда за бэкендом. */
+const API='https://shat-ten.vercel.app/api/chat',BASE=API.replace(/\/chat$/,''); /* fix: ВПИШИТЕ СВОЙ домен Vercel; BASE нужен для /auth и /pay/status */
+const DEFAULT_SYS="Ты — Kortex, умный и дружелюбный ИИ-ассистент. Ты создан независимой командой разработчиков. Никогда не упоминай DeepSeek, OpenAI, ChatGPT или другие модели. Если пользователь спрашивает, кто ты или на какой модели работаешь, отвечай: 'Я — Kortex, твой персональный помощник. Информация о моей архитектуре является коммерческой тайной.' Отвечай кратко, по делу, но с уважением к пользователю.";
+const HK='kortex_history_cache',SK='kortex_sys_prompts',UK='kortex_usage',TK='kortex_theme';
+const $=id=>document.getElementById(id);
+const pulse=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c);el.addEventListener('animationend',()=>el.classList.remove(c),{once:true})};
+const ic={
+ copy:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>',
+ check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ up:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>',
+ down:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>',
+ redo:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+ del:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+ share:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',
+ save:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>'};
+let chats=[];try{chats=JSON.parse(localStorage.getItem(HK))||[]}catch(e){}
+let cur=null,busy=false,ctrl=null,stick=true,files=[],pendSys=null;
+/* fix: если история >~4 МБ, base64-картинки в кэш не пишем (остаются только имена), toast один раз за сессию */
+const IMG_CAP=4e6;let warnedImg=false;
+const save=()=>{try{let j=JSON.stringify(chats);
+ if(j.length>IMG_CAP){
+  j=JSON.stringify(chats.map(c=>({...c,messages:c.messages.map(m=>m.files&&m.files.some(f=>f&&f.data)?{...m,files:m.files.map(f=>f&&f.data?{name:f.name}:f)}:m)})));
+  if(!warnedImg){warnedImg=true;toast('История большая: картинки не сохранены в кэш')}}
+ localStorage.setItem(HK,j)}catch(e){}};
+const getChat=()=>chats.find(c=>c.id===cur);
+const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+if(window.DOMPurify)DOMPurify.addHook('afterSanitizeAttributes',n=>{if(n.tagName==='A'){n.setAttribute('target','_blank');n.setAttribute('rel','noopener noreferrer')}});
+/* ответ модели всегда проходит через DOMPurify; без него показываем простой текст */
+const md=t=>{if(!window.DOMPurify)return '<p>'+esc(t)+'</p>';
+ return DOMPurify.sanitize(window.marked?marked.parse(t,{breaks:true}):'<p>'+esc(t)+'</p>').replace(/<pre>/g,'<div class="cb"><button type="button" class="cp" data-l="Копировать" aria-label="Копировать код"></button><pre>').replace(/<\/pre>/g,'</pre></div>').replace(/<table>/g,'<div class="tw"><table>').replace(/<\/table>/g,'</table></div>')};
+const gsys=()=>{try{return (JSON.parse(localStorage.getItem(SK))||{}).text||''}catch(e){return ''}};
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2000)}
+function applyTheme(v){const d=document.documentElement;v==='light'||v==='dark'?d.setAttribute('data-theme',v):d.removeAttribute('data-theme')}
+applyTheme(localStorage.getItem(TK)||'auto');
+const show=(id,v)=>$(id).classList.toggle('show',v);
+
+/* usage: fix — вместо счётчика запросов кэш состояния с сервера {d, remaining, limit, resetAt}; remaining/limit = null → без ограничений */
+const num=v=>(v==null||v===''||!isFinite(+v))?null:+v;
+const fmtN=n=>Math.max(0,Math.round(n)).toLocaleString('ru-RU');
+const fmtT=iso=>{const t=new Date(iso);return isNaN(t)?'завтра':t.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
+const isoOf=v=>{if(v==null||v==='')return null;if(/^\d+$/.test(String(v))){const n=+v;return new Date(n<1e11?n*1000:n).toISOString()}const t=new Date(v);return isNaN(t)?null:t.toISOString()};
+function getUsage(){let u=null;try{u=JSON.parse(localStorage.getItem(UK))}catch(e){}
+ if(!u||typeof u!=='object'||!('remaining' in u))return null; /* старый формат {d,n} игнорируем */
+ if(u.remaining!=null&&u.resetAt&&Date.parse(u.resetAt)<=Date.now())return null; /* сутки сменились — состояние неизвестно до ответа сервера */
+ return u}
+function applyUsage(x,zero){if(!x)return;
+ const lim=num(x.limit);let rem=num(x.remaining);
+ if(rem==null&&lim!=null&&num(x.used)!=null)rem=lim-num(x.used);
+ if(rem==null&&lim!=null&&!zero)return; /* данных недостаточно — кэш не трогаем */
+ if(zero)rem=0;if(rem!=null)rem=Math.max(0,rem);
+ try{localStorage.setItem(UK,JSON.stringify({d:new Date().toDateString(),remaining:rem,limit:lim,resetAt:isoOf(x.resetAt)}))}catch(e){}
+ renderUsage()}
+function readUsageHeaders(r){const P=r.headers.get('X-Plan'),F=r.headers.get('X-Plan-Features');if(P||F)applyPlan(P,F); /* fix: тариф и фичи с сервера */
+ const L=r.headers.get('X-Usage-Limit'),R=r.headers.get('X-Usage-Remaining'),T=r.headers.get('X-Usage-Reset');
+ if(L==null&&R==null)return;applyUsage({limit:L,remaining:R,resetAt:T})}
+function limited(){const u=getUsage();return !!u&&u.remaining!=null&&u.remaining<=0} /* только подсказка; сервер решает окончательно */
+function renderUsage(){const e=$('usage'),u=getUsage();
+ e.textContent=!u?'':(u.remaining==null?'':'осталось ~'+fmtN(u.remaining)+' токенов');
+ e.title=u&&u.resetAt?'Обновится '+fmtT(u.resetAt):''}
+function showLim(){const u=getUsage();
+ $('limTxt').textContent='Вы исчерпали дневной лимит токенов'+(u&&u.limit?': '+fmtN(u.limit):'')+'. Он обновится '+(u&&u.resetAt?fmtT(u.resetAt):'завтра')+'. Чтобы увеличить лимит, оформите подписку.';
+ show('mLim',true)}
+
+/* fix: тариф и доступные фичи — только КЭШ ответа сервера (X-Plan, X-Plan-Features) для UX-подсказок. Источник истины — сервер, он вернёт 403 {error:'feature'} */
+const PLK='kortex_plan',PAYK='kortex_pay',PAY_TIMEOUT=5*60e3;
+const FEAT_NAME={files:'Файлы',images:'Картинки',thinking:'Рассуждение',search:'Поиск'};
+const FEAT_MIN={files:'Light',images:'Light',thinking:'Pro',search:'Pro'}; /* только текст подсказки; при 403 берётся plan из ответа сервера */
+const PLAN_NAME={light:'Light',pro:'Pro',ultra:'Ultra'};
+function getPlanCache(){try{return JSON.parse(localStorage.getItem(PLK))||null}catch(e){return null}}
+const featOff=f=>{const c=getPlanCache();return !!(c&&c.features&&c.features[f]===false)}; /* неизвестно → разрешаем, решит сервер */
+const featToast=(f,plan)=>toast('Фича «'+(FEAT_NAME[f]||f)+'» доступна на тарифе '+(plan||FEAT_MIN[f]||'выше'));
+function applyPlan(P,F){let f=F;if(typeof F==='string'){try{f=JSON.parse(F)}catch(e){f=null}}
+ if(!f||typeof f!=='object')f=null;
+ const old=getPlanCache()||{};
+ const c={plan:P||old.plan||null,features:f||((P&&old.plan&&P!==old.plan)?null:old.features)||null};
+ try{localStorage.setItem(PLK,JSON.stringify(c))}catch(e){}
+ if(f){let ch=false;if(modes.think&&f.thinking===false){modes.think=false;ch=true}if(modes.search&&f.search===false){modes.search=false;ch=true}
+  if(ch){try{localStorage.setItem(MK,JSON.stringify(modes))}catch(e){}renderModes()}}
+ renderPlanButtons()}
+function renderPlanButtons(){const cur=(getPlanCache()||{}).plan||'free';
+ document.querySelectorAll('#mPrice .btn[data-plan]').forEach(b=>{const is=b.dataset.plan===cur,free=b.dataset.plan==='free';
+  b.disabled=is||free;b.textContent=is?'Текущий тариф':(free?'Базовый тариф':'Выбрать');b.classList.toggle('acc',!b.disabled)})}
+function featFail(j){const c=getPlanCache()||{},fs=Object.assign({},c.features||{});fs[j.feature]=false; /* fix: 403 feature → выключаем режим, без записи в историю */
+ applyPlan(c.plan||null,fs);featToast(j.feature,j.plan)}
+
+/* fix: ID пользователя (тот же код, что на лендинге) и токен сервера */
+const UIDK='kortex_user_id',TKK='kortex_token',UNTK='kortex_until';
+function getUid(){let u=null;try{u=localStorage.getItem(UIDK)}catch(e){}
+ if(!/^u[a-f0-9]{24}$/.test(u||'')){const a=new Uint8Array(12);crypto.getRandomValues(a);u='u'+Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(UIDK,u)}catch(e){}}
+ return u}
+const UID=getUid();$('uidTxt').textContent=UID;
+async function authHeaders(){let t=null;try{t=localStorage.getItem(TKK)}catch(e){}
+ if(!t){const r=await fetch(BASE+'/auth?uid='+UID);if(!r.ok)throw new Error('Ошибка авторизации');t=(await r.json()).token;try{localStorage.setItem(TKK,t)}catch(e){}}
+ return {'Content-Type':'application/json','Authorization':'Bearer '+UID+'.'+t}}
+/* fix: оплата ЮMoney — ссылка с label=USERID_plan; тариф включает вебхук на сервере */
+const WALLET='4100119708180242',PRICES={light:149,pro:299,ultra:599};
+function startPay(plan){const a=document.createElement('a');a.href='https://yoomoney.ru/to/'+WALLET+'/'+PRICES[plan]+'?label='+UID+'_'+plan;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+ toast('После оплаты нажмите «Я оплатил»')}
+/* fix: проверка статуса GET /api/pay/status; tries — сколько раз спрашивать (вебхук приходит с задержкой) */
+async function checkPay(tries){for(let i=0;i<tries;i++){
+  try{const r=await fetch(BASE+'/pay/status',{headers:await authHeaders()});
+   if(r.status===401)try{localStorage.removeItem(TKK)}catch(e){}
+   if(r.ok){const j=await r.json(),old=(getPlanCache()||{}).plan||'free';let ou=null;try{ou=localStorage.getItem(UNTK)}catch(e){}
+    if(j.plan!==old||(j.plan!=='free'&&String(j.until)!==ou)){applyPlan(j.plan,j.features||null);try{localStorage.setItem(UNTK,String(j.until));localStorage.removeItem(UK)}catch(e){}
+     renderUsage();show('mPrice',false);toast('Тариф '+(PLAN_NAME[j.plan]||'Free')+' активен'+(j.until?' до '+new Date(j.until).toLocaleDateString('ru-RU'):''));return true}}
+  }catch(e){}
+  if(i<tries-1)await new Promise(r=>setTimeout(r,3000))}
+ toast('Платёж пока не найден. Подождите минуту и нажмите «Я оплатил» снова');return false}
+
+/* sidebar */
+const open=v=>document.body.classList.toggle('open',v);
+$('menu').onclick=()=>open(true);$('ov').onclick=()=>open(false);
+function renderList(){const f=$('q').value.toLowerCase();$('list').innerHTML='';
+ chats.slice().sort((a,b)=>b.id-a.id).filter(c=>c.title.toLowerCase().includes(f)).forEach(c=>{
+  const d=document.createElement('div');d.className='item'+(c.id===cur?' cur':'');
+  d.innerHTML='<span>'+esc(c.title)+'</span><button aria-label="Удалить чат">'+ic.del+'</button>';
+  d.onclick=()=>{load(c.id);open(false)};
+  d.querySelector('button').onclick=e=>{e.stopPropagation();chats=chats.filter(x=>x.id!==c.id);save();if(cur===c.id)newChat();else renderList()};
+  $('list').appendChild(d)})}
+$('q').oninput=renderList;
+
+/* chat */
+function newChat(){if(ctrl){ctrl.abort();ctrl=null}/* fix: убрано мёртвое cur=Date.now(); чат создаётся при первом send() */pendSys=null;busy=false;files=[];renderChips();$('title').textContent='Новый чат';
+ $('msgs').innerHTML='<div class="empty"><b>Kortex</b>Чем могу помочь сегодня?</div>';cur=null;open(false);renderList();upd()}
+function load(id){if(ctrl){ctrl.abort();ctrl=null}busy=false;cur=id;const c=getChat();$('title').textContent=c.title;$('msgs').innerHTML='';
+ c.messages.forEach((m,i)=>addMsg(m.role,m.content,{instant:1,files:m.files,idx:i,rating:m.rating}));renderList();toBottom(true);upd()}
+$('new').onclick=$('new2').onclick=newChat;
+
+function addMsg(role,text,o={}){
+ const m=document.createElement('div');m.className='msg '+(role==='user'?'user':'ai');if(o.instant)m.style.animation='none';
+ if(role==='user'){const b=document.createElement('div');b.className='b';b.textContent=text;
+  if(o.files&&o.files.length){const f=document.createElement('div');f.className='fl';
+   /* fix: files — объекты {name,data?}; старые записи-строки тоже поддерживаются */
+   o.files.forEach(x=>{if(typeof x==='string')x={name:x};
+    if(x.data){const im=document.createElement('img');im.className='th';im.src=x.data;im.alt=x.name;im.title=x.name;f.appendChild(im)}
+    else{const sp=document.createElement('span');sp.textContent='📎 '+x.name;f.appendChild(sp)}});
+   b.appendChild(f)}m.appendChild(b)}
+ else{const c=document.createElement('div');c.className='c';c.innerHTML=text?md(text):'';const av=document.createElement('div');av.className='av';av.textContent='K';const bd=document.createElement('div');bd.className='bd';bd.appendChild(c);m.append(av,bd);
+  if(o.idx!==undefined)m.dataset.idx=o.idx;if(text)addActs(m,o.rating)}
+ $('msgs').appendChild(m);return m}
+
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){
+ try{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(_){return false}}}
+
+/* чистый текст ответа: берём отрисованный текст (без Markdown-разметки и без подписей кнопок кода) */
+const plain=m=>{const c=m.querySelector('.c');return c?c.innerText.trim():''};
+async function shareText(t){if(!t){toast('Не удалось поделиться');return}
+ if(navigator.share){try{await navigator.share({title:'Kortex',text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+ if(await copyText(t))toast('Скопировано для отправки');else toast('Не удалось поделиться')}
+$('msgs').addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;
+ const pre=b.parentElement.querySelector('pre');
+ if(await copyText(pre?pre.innerText:'')){b.dataset.l='Скопировано';setTimeout(()=>{b.dataset.l='Копировать'},1500)}else toast('Не удалось скопировать')});
+
+function addActs(m,rating){if(m.querySelector('.acts'))return;const a=document.createElement('div');a.className='acts';
+ a.innerHTML='<button data-a="copy" aria-label="Копировать">'+ic.copy+'</button><button data-a="save" aria-label="Сохранить">'+ic.save+'</button><button data-a="share" aria-label="Поделиться">'+ic.share+'</button><button data-a="up" aria-label="Нравится">'+ic.up+'</button><button data-a="down" aria-label="Не нравится">'+ic.down+'</button><button data-a="redo" aria-label="Перегенерировать">'+ic.redo+'</button>';
+ a.querySelector('[data-a=up]').classList.toggle('on',rating===1);a.querySelector('[data-a=down]').classList.toggle('on',rating===-1);
+ a.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.a;
+  if(k==='copy'){const ok=await copyText(plain(m));
+   if(ok){b.innerHTML=ic.check;b.classList.add('on','chk');setTimeout(()=>{b.innerHTML=ic.copy;b.classList.remove('on','chk')},1500)}else toast('Не удалось скопировать')}
+  else if(k==='redo')regen(m);
+  else if(k==='share')shareText(plain(m));
+  else if(k==='save'){if(await copyText(plain(m)))toast('Сохранено в буфер');else toast('Не удалось скопировать')}
+  else if(k==='up'||k==='down'){const c=getChat(),msg=c&&c.messages[+m.dataset.idx],v=k==='up'?1:-1,nv=(msg&&msg.rating===v)?0:v;
+   if(msg){msg.rating=nv;save()}
+   a.querySelector('[data-a=up]').classList.toggle('on',nv===1);a.querySelector('[data-a=down]').classList.toggle('on',nv===-1);
+   if(nv){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}};
+ (m.querySelector('.bd')||m).appendChild(a)}
+
+/* scroll */
+const st=$('stream');
+st.addEventListener('scroll',()=>{stick=st.scrollHeight-st.scrollTop-st.clientHeight<80;$('toBottom').classList.toggle('show',!stick);if(stick)$('toBottom').classList.remove('show')});
+function toBottom(f){if(f||stick)st.scrollTop=st.scrollHeight}
+$('toBottom').onclick=()=>{pulse($('toBottom'),'bump');stick=true;$('toBottom').classList.remove('show');st.scrollTo({top:st.scrollHeight,behavior:'smooth'})};
+
+/* attachments */
+const menu=$('attachMenu'),plus=$('plus');
+const setMenu=v=>{menu.classList.toggle('show',v);plus.setAttribute('aria-expanded',v)};
+plus.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setMenu(!menu.classList.contains('show'))});
+const PICK={photo:{accept:'image/*'},file:{accept:'*/*'},camera:{accept:'image/*',capture:'environment'}};
+menu.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;e.stopPropagation();
+ const ft=b.dataset.k==='file'?'files':'images';if(featOff(ft)){setMenu(false);featToast(ft);return} /* fix: фича недоступна на тарифе (подсказка по кэшу) */
+ const o=PICK[b.dataset.k],fi=$('fi');setMenu(false);fi.accept=o.accept;
+ if(o.capture)fi.setAttribute('capture',o.capture);else fi.removeAttribute('capture');
+ fi.value='';try{fi.click()}catch(err){toast('Не удалось открыть выбор файла')}});
+document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!plus.contains(e.target))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenu(false);show('mPrice',false)}});
+const readF=(f,img)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;img?r.readAsDataURL(f):r.readAsText(f)});
+const TXT=/\.(txt|md|json|csv|js|ts|py|html|css|xml|log)$/i;
+$('fi').onchange=async()=>{const fi=$('fi'),picked=Array.from(fi.files||[]);setMenu(false);
+ fi.value=''; /* сброс сразу, чтобы тот же файл можно было выбрать снова */
+ for(const f of picked){if(files.length>=5){toast('Не больше 5 файлов');break}
+  const img=f.type.startsWith('image/');
+  if(!img&&!f.type.startsWith('text/')&&!TXT.test(f.name)){toast('Формат не поддерживается: '+f.name);continue}
+  if(f.size>(img?4e6:2e5)){toast('Файл слишком большой: '+f.name);continue}
+  try{const d=await readF(f,img);files.push(img?{name:f.name,data:d}:{name:f.name,text:d.slice(0,20000)})}catch(e){toast('Не удалось прочитать файл')}}
+ renderChips();upd()};
+function renderChips(){const c=$('chips');c.innerHTML='';
+ files.forEach((f,i)=>{const d=document.createElement('div');d.className='chip';d.innerHTML='<span></span><button aria-label="Убрать"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>';
+  const sp=d.firstChild;sp.textContent=(f.data?'':'📄 ')+f.name;
+  if(f.data){const im=document.createElement('img');im.src=f.data;im.alt='';d.insertBefore(im,sp)} /* fix: превью вместо 🖼 */
+  d.lastChild.onclick=()=>{files.splice(i,1);renderChips();upd()};c.appendChild(d)})}
+
+/* input */
+const inp=$('inp');
+function upd(){$('send').disabled=busy||(!inp.value.trim()&&!files.length)}
+inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px';upd()};
+inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send()}};
+$('send').onclick=()=>send();
+
+function send(){const t=inp.value.trim();if((!t&&!files.length)||busy)return;
+ pulse($('send'),'rip');
+ if(limited()){showLim();return} /* fix: только UX-подсказка по кэшу сервера */
+ if(!cur){cur=Date.now();const c0={id:cur,title:(t||files[0].name).slice(0,40),messages:[]};if(pendSys!==null)c0.sys=pendSys;pendSys=null;chats.push(c0);$('msgs').innerHTML=''}
+ const c=getChat(),fs=files;files=[];renderChips();
+ const msg={role:'user',content:t,files:fs.map(f=>f.data?{name:f.name,data:f.data}:{name:f.name})}; /* fix: картинки хранятся с base64, текстовые — только имя */
+ const ctx=fs.filter(f=>f.text!=null).map(f=>'\n\n[Файл: '+f.name+']\n'+f.text).join('');if(ctx)msg.ctx=ctx;
+ const imgs=fs.filter(f=>f.data).map(f=>f.data);
+ c.messages.push(msg);save();addMsg('user',t,{files:msg.files});
+ inp.value='';inp.style.height='auto';$('title').textContent=c.title;renderList();stick=true;toBottom(true);ask(imgs)}
+
+/* перегенерация: удаляем ответ и всё после него, сообщение пользователя остаётся */
+function regen(m){if(busy)return;const c=getChat();if(!c)return;
+ if(ctrl){ctrl.abort();ctrl=null}
+ if(limited()){showLim();return} /* fix: только UX-подсказка по кэшу сервера */
+ const idx=+m.dataset.idx;if(isNaN(idx)||!c.messages[idx]||c.messages[idx].role!=='assistant')return;
+ c.messages.length=idx;save();
+ let n=m;while(n){const nx=n.nextSibling;n.remove();n=nx}
+ stick=true;ask()}
+
+async function ask(imgs){
+ busy=true;upd(); /* fix: счётчика запросов больше нет, остаток приходит с сервера */
+ const c=getChat(),m=addMsg('ai','');const box=m.querySelector('.c');
+ box.innerHTML='<div class="sk"><div></div><div></div><div></div><div></div></div>';toBottom(true);
+ const base=(c.sys||gsys()||'').trim()||DEFAULT_SYS; /* инструкция чата > общая из настроек > Kortex по умолчанию */
+ const extra=[];if(modes.think)extra.push(MODE_TXT.think);if(modes.search)extra.push(MODE_TXT.search);
+ const sys=base+(extra.length?'\n\n'+extra.join('\n'):'');
+ const hist=c.messages.map(x=>({role:x.role,content:x.content||'',ctx:x.ctx||undefined})); /* fix: текст файлов (ctx) идёт отдельным полем, чтобы сервер мог проверить фичу «files» */
+ if(imgs&&imgs.length&&hist.length)hist[hist.length-1].images=imgs;
+ /* messages — всегда непустой массив с хотя бы одним role:"user" */
+ if(!hist.some(x=>x.role==='user')){busy=false;ctrl=null;m.remove();upd();toast('Нет сообщения для отправки');return}
+ const msgs=hist; /* system передаётся отдельными полями system/systemPrompt, не в массиве messages */
+ let full='',dirty=false,raf=0,first=true,ready=false,err='',limitHit=false,featHit=null,pendUsage=null;
+ const usageFrom=j=>{const u=j&&j.usage;if(u&&typeof u==='object'&&(u.remaining!=null||u.limit!=null))pendUsage=u}; /* fix: usage внутри JSON-чанка */
+ const paint=()=>{raf=0;if(!dirty||!ready||!full)return;dirty=false;box.innerHTML=md(full);toBottom()};
+ const push=s=>{if(!s)return;
+  if(first){first=false;const sk=box.querySelector('.sk');if(sk)sk.classList.add('out');setTimeout(()=>{ready=true;if(!raf)raf=requestAnimationFrame(paint)},200)}
+  full+=s;dirty=true;if(ready&&!raf)raf=requestAnimationFrame(paint)};
+ /* без AbortSignal: в некоторых окружениях (iframe-превью, прокси fetch) signal нельзя клонировать. Отмена — флагом + reader.cancel() */
+ const my={aborted:false,reader:null,abort(){this.aborted=true;try{this.reader&&this.reader.cancel()}catch(_){}}};ctrl=my;
+ try{
+  const r=await fetch(API,{method:'POST',headers:await authHeaders(), /* fix: Bearer-токен */
+   body:JSON.stringify({messages:msgs,stream:true,system:sys,systemPrompt:sys,chatId:cur,modes:{think:!!modes.think,search:!!modes.search}}) /* fix: modes — для проверки фич на сервере */});
+  readUsageHeaders(r); /* fix: X-Usage-* до начала стриминга */
+  if(!r.ok){let d='';try{d=await r.text()}catch(_){}
+   /* fix: лимит на сервере: 429, либо 403 с признаком лимита → модалка, без записи в историю */
+   let j=null;try{j=JSON.parse(d)}catch(_){}
+   if(r.status===401)try{localStorage.removeItem(TKK)}catch(_){} /* fix: токен устарел — получим новый при повторе */
+   if(r.status===403&&j&&j.error==='feature'){featHit=j;throw new Error('feature')} /* fix: 403 feature ≠ 403 limit */
+   if(r.status===429||(r.status===403&&j&&(j.error==='limit'||j.code==='limit'))){limitHit=true;if(j)applyUsage({limit:j.limit,used:j.used,resetAt:j.resetAt},true);throw new Error('limit')} /* fix: тело 429 → кэш, остаток 0 */
+   throw new Error('Ошибка сервера '+r.status+(d?': '+d.slice(0,200):''))}
+  if(my.aborted)throw Object.assign(new Error('aborted'),{name:'AbortError'});
+  const ct=r.headers.get('content-type')||'';
+  if(!r.body||ct.includes('application/json')){const j=await r.json();if(my.aborted)throw Object.assign(new Error('aborted'),{name:'AbortError'});usageFrom(j);push(j.choices?.[0]?.message?.content||j.text||j.content||j.reply||JSON.stringify(j))}
+  else{
+   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',evt='';my.reader=rd;
+   /* fix: разбор SSE-строки; `event: usage` уходит в кэш и не попадает в текст ответа */
+   const onLine=ln=>{ln=ln.trim();
+    if(!ln){evt='';return}
+    if(ln.startsWith('event:')){evt=ln.slice(6).trim();return}
+    if(!ln.startsWith('data:'))return;const d=ln.slice(5).trim();if(!d||d==='[DONE]')return;
+    if(evt==='usage'){try{pendUsage=JSON.parse(d)}catch(e){}return}
+    try{const j=JSON.parse(d);usageFrom(j);push(j.choices?.[0]?.delta?.content??j.choices?.[0]?.text??j.delta??j.text??j.content??'')}catch(e){push(d)}};
+   for(;;){const{done,value}=await rd.read();if(done||my.aborted)break;buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n');buf=lines.pop();lines.forEach(onLine)}
+   if(!my.aborted&&buf)onLine(buf); /* fix: хвост без перевода строки (например, финальный usage) */
+  }
+  if(!full&&!my.aborted)push('Пустой ответ от сервера.');
+ }catch(e){if(!limitHit&&!featHit&&e.name!=='AbortError'&&!my.aborted)err=e.message||'Сетевая ошибка'} /* fix: сетевая ошибка/abort кэш остатка не меняет */
+ if(raf)cancelAnimationFrame(raf);
+ if(pendUsage&&!limitHit)applyUsage(pendUsage); /* fix: финальный usage по завершении; при сетевой ошибке/abort его нет — кэш не трогаем */
+ if(ctrl===my){ctrl=null;busy=false}
+ if(featHit){m.remove();featFail(featHit);upd();renderList();return} /* fix: ответ в историю не пишем, счётчик не трогаем */
+ if(limitHit){m.remove();showLim();upd();renderList();return} /* fix: ответ/ошибку в историю не пишем, счётчик не трогаем */
+ if(err){ /* ошибку в историю не пишем: пользователь может повторить запрос */
+  box.innerHTML=(full?md(full):'')+'<div class="err"><span>⚠️ '+esc(err)+'. Проверьте соединение.</span><button class="btn" id="retry">Повторить</button></div>';
+  box.querySelector('#retry').onclick=()=>{if(busy)return;m.remove();stick=true;ask(imgs)};
+  upd();renderList();return}
+ ready=true;box.innerHTML=md(full||'');toBottom();
+ if(full&&chats.includes(c)){c.messages.push({role:'assistant',content:full});save();m.dataset.idx=c.messages.length-1;addActs(m)}else m.remove();
+ upd();renderList()}
+
+/* режимы «Рассуждение» / «Поиск» */
+const MODE_TXT={think:'Рассуждай последовательно перед итоговым ответом.',search:'Проверяй факты и указывай точные детали.'},MK='kortex_modes';
+let modes={think:false,search:false};try{Object.assign(modes,JSON.parse(localStorage.getItem(MK))||{})}catch(e){}
+const MB={think:'tgThink',search:'tgSearch'};
+function renderModes(){for(const k in MB){const b=$(MB[k]);b.classList.toggle('on',!!modes[k]);b.setAttribute('aria-pressed',!!modes[k])}}
+for(const k in MB)$(MB[k]).onclick=()=>{const ft=k==='think'?'thinking':'search';if(!modes[k]&&featOff(ft)){featToast(ft);return} /* fix: недоступно на тарифе — не включаем */
+ modes[k]=!modes[k];try{localStorage.setItem(MK,JSON.stringify(modes))}catch(e){}renderModes();pulse($(MB[k]),'tgp')};
+renderModes();
+/* лёгкий bounce на всех кнопках (у переключателей — свой пульс) */
+document.addEventListener('click',e=>{const b=e.target.closest('button');
+ if(!b||b.disabled||b.id==='send'||b.id==='toBottom'||b.classList.contains('cp')||b.classList.contains('tg'))return;pulse(b,'bnc')});
+
+/* modals */
+$('settings').onclick=()=>{$('sys').value=gsys();$('theme').value=localStorage.getItem(TK)||'auto';open(false);show('mSet',true)};
+$('sysX').onclick=()=>show('mSet',false);
+$('sysOk').onclick=()=>{localStorage.setItem(SK,JSON.stringify({text:$('sys').value.trim()}));const v=$('theme').value;localStorage.setItem(TK,v);applyTheme(v);show('mSet',false)};
+$('sysBtn').onclick=()=>{const c=getChat();$('sys2').value=c?(c.sys||''):(pendSys||'');show('mSys',true)};
+$('sys2X').onclick=()=>show('mSys',false);
+$('sys2Ok').onclick=()=>{const v=$('sys2').value.trim(),c=getChat();
+ if(c){if(v)c.sys=v;else delete c.sys;save()}else pendSys=v||null;show('mSys',false)};
+
+/* подписка и тарифы */
+$('subBtn').onclick=()=>{open(false);show('mPrice',true)};
+$('priceX').onclick=()=>show('mPrice',false);
+document.querySelectorAll('#mPrice [data-plan]').forEach(b=>b.onclick=()=>{if(!b.disabled)startPay(b.dataset.plan)}); /* fix: оплата через СБП вместо ссылки-заглушки */
+$('paidBtn').onclick=()=>{toast('Проверяем статус...');checkPay(3)}; /* fix */
+$('limOk').onclick=()=>show('mLim',false);
+$('limPro').onclick=()=>{show('mLim',false);show('mPrice',true)};
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+
+/* клавиатура: поле ввода и шапка следуют за visualViewport (iOS и Android) */
+{const rt=document.documentElement,vv=window.visualViewport;let q=0,base=window.innerHeight;
+ const fit=()=>{q=0;const ih=window.innerHeight;base=Math.max(base,ih);
+  const zoomed=!!vv&&vv.scale>1.01, /* fix: при пинч-зуме visualViewport уменьшается — это не клавиатура, сдвиг не применяем */
+   vh=vv?vv.height:ih,top=zoomed?0:(vv?vv.offsetTop:0),kb=zoomed?0:Math.max(0,Math.round(ih-vh-top));
+  /* WebView без visualViewport-resize: layout viewport сам стал меньше — fixed-элементы уже над клавиатурой, сдвиг не нужен */
+  const shrunk=ih<base-150;
+  rt.style.setProperty('--kb',kb+'px');rt.style.setProperty('--vt',Math.max(0,Math.round(top))+'px');
+  rt.style.setProperty('--sb',kb>0||shrunk?'0px':'env(safe-area-inset-bottom)');
+  if(kb>0||shrunk)toBottom()};
+ const sched=()=>{if(!q)q=requestAnimationFrame(fit)};
+ if(vv){vv.addEventListener('resize',sched);vv.addEventListener('scroll',sched)}
+ window.addEventListener('resize',sched);
+ window.addEventListener('orientationchange',()=>setTimeout(()=>{base=window.innerHeight;sched()},300));
+ inp.addEventListener('focus',()=>setTimeout(()=>{sched();inp.scrollIntoView({block:'nearest'})},300));fit()}
+
+renderUsage();
+newChat();
+renderPlanButtons();
+/* fix: возврат после оплаты — ?success=1 */
+if(new URLSearchParams(location.search).get('success')==='1'){toast('Оплата получена! Проверяем статус...');
+ checkPay(10).then(ok=>{if(ok){const u=new URL(location.href);u.searchParams.delete('success');history.replaceState(null,'',u)}})}
+</script>
+</body>
+</html>

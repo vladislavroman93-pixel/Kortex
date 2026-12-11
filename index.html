@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e0d0c">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Cortex — быстрый, умный и стильный ИИ-ассистент для Android. Тарифы: Бесплатно, Light, Pro и Ultra.">
+<title>Cortex — твой персональный ИИ без границ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.className='js'</script>
+<style>
+:root{--bg:#0e0d0c;--ac:#d46343;--ac2:#f08a63;--tx:#f3eee8;--mu:#a49d95;--ln:rgba(255,255,255,.09);--r:24px;
+--f:'Manrope','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font:400 16px/1.6 var(--f);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{width:min(1120px,100% - 32px);margin-inline:auto}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* aurora background */
+.aur{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.pl{position:absolute;inset:0;will-change:transform}
+.bl{position:absolute;border-radius:50%;filter:blur(40px);will-change:transform}
+.b1{width:62vmax;height:62vmax;right:-20vmax;top:-26vmax;background:radial-gradient(circle,#d46343,rgba(212,99,67,0) 66%);opacity:.5;animation:d1 24s ease-in-out infinite alternate}
+.b2{width:52vmax;height:52vmax;left:-22vmax;top:24vh;background:radial-gradient(circle,#8e1f12,rgba(142,31,18,0) 66%);opacity:.6;animation:d2 30s ease-in-out infinite alternate}
+.b3{width:40vmax;height:40vmax;right:4vmax;bottom:-18vmax;background:radial-gradient(circle,#f08a63,rgba(240,138,99,0) 66%);opacity:.26;animation:d3 36s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(-9vmax,10vmax) scale(1.12)}}
+@keyframes d2{to{transform:translate(12vmax,-8vmax) scale(1.15)}}
+@keyframes d3{to{transform:translate(-14vmax,-6vmax) scale(1.2)}}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(14,13,12,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+header .w{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.03em;text-decoration:none;display:flex;align-items:center}
+.dot{width:9px;height:9px;margin:6px 0 0 3px;border-radius:50%;background:var(--ac);box-shadow:0 0 14px var(--ac)}
+nav{display:none;gap:28px;font-size:15px;color:var(--mu)}
+nav a{text-decoration:none;transition:color .2s}
+nav a:hover{color:var(--tx)}
+
+/* buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 26px;border-radius:15px;border:1px solid transparent;
+font:700 15px var(--f);text-decoration:none;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .25s,border-color .25s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
+.sm{min-height:40px;padding:0 18px;font-size:14px;border-radius:12px}
+.pri{color:#fff;background:linear-gradient(135deg,var(--ac2),var(--ac) 55%,#b84c2d);box-shadow:0 10px 30px -10px rgba(212,99,67,.65),inset 0 1px 0 rgba(255,255,255,.28)}
+.out{color:var(--tx);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.28)}
+.gray{color:#e6e0d9;background:#2a2725}
+.dark{color:var(--tx);background:#120f0d;border-color:rgba(255,255,255,.24)}
+@media(hover:hover){
+.btn:hover{transform:translateY(-3px)}
+.pri:hover{box-shadow:0 18px 40px -10px rgba(212,99,67,.9),inset 0 1px 0 rgba(255,255,255,.35)}
+.out:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.6);box-shadow:0 14px 30px -14px rgba(0,0,0,.8)}
+.gray:hover{background:#38342f;box-shadow:0 14px 30px -14px rgba(0,0,0,.8)}
+.dark:hover{border-color:var(--ac);box-shadow:0 14px 34px -12px rgba(212,99,67,.5)}}
+.pulse::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid var(--ac2);pointer-events:none;animation:ring 2.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.14,1.35);opacity:0}}
+
+/* hero */
+.hero{position:relative;padding:44px 0 72px;text-align:center}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+background:linear-gradient(var(--ln) 1px,transparent 1px) 0 0/52px 52px,linear-gradient(90deg,var(--ln) 1px,transparent 1px) 0 0/52px 52px;
+-webkit-mask:radial-gradient(70% 55% at 50% 25%,#000,transparent 78%);mask:radial-gradient(70% 55% at 50% 25%,#000,transparent 78%)}
+.tag{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:7px 15px;border-radius:999px;border:1px solid rgba(212,99,67,.4);background:rgba(212,99,67,.1);font-size:13px;font-weight:600;color:#ffd0b8}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--ac2);box-shadow:0 0 10px var(--ac2)}
+h1{font-size:clamp(2.3rem,9vw,4.6rem);line-height:1.04;font-weight:800;letter-spacing:-.035em;max-width:14ch;margin:0 auto}
+h1 em{display:block;font-style:normal;background:linear-gradient(100deg,#ffd0b8,var(--ac2) 45%,var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:34rem;margin:20px auto 0;color:var(--mu);font-size:clamp(1rem,2.4vw,1.2rem)}
+.cta{display:flex;flex-direction:column;gap:12px;max-width:340px;margin:30px auto 0}
+.note{margin-top:16px;font-size:13px;color:var(--mu)}
+
+/* phone */
+.phone{position:relative;margin:48px auto 0;width:min(290px,78vw);padding:10px;border-radius:40px;border:1px solid rgba(255,255,255,.16);
+background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.03));
+box-shadow:0 50px 100px -30px rgba(212,99,67,.6),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06);animation:float 7s ease-in-out infinite}
+.scr{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;min-height:410px;padding:16px 14px 20px;border-radius:31px;background:#12100f;text-align:left;
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 12px 30px -18px rgba(255,255,255,.25)}
+.scr::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(118deg,rgba(255,255,255,.12) 0,rgba(255,255,255,.035) 27%,transparent 28%)}
+.bar{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--ln);font-size:13px;font-weight:700}
+.bar i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+.bar span{margin-left:auto;font-size:11px;font-weight:500;color:var(--mu)}
+.m{max-width:88%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.45}
+.m:not(.show){display:none}
+.m.show{animation:pop .4s both}
+.m.u{align-self:flex-end;color:#fff;background:linear-gradient(135deg,var(--ac2),var(--ac));border-bottom-right-radius:5px}
+.m.a{background:rgba(255,255,255,.07);border-bottom-left-radius:5px}
+.m.t{gap:5px;width:fit-content}
+.m.t.show{display:flex}
+.t i{width:6px;height:6px;border-radius:50%;background:var(--mu);animation:blink 1.2s infinite}
+.t i:nth-child(2){animation-delay:.15s}.t i:nth-child(3){animation-delay:.3s}
+.ty::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor;animation:caret .7s steps(1) infinite}
+
+/* sections */
+section{padding:60px 0}
+.head{text-align:center;max-width:36rem;margin:0 auto 36px}
+h2{font-size:clamp(1.8rem,5.5vw,2.8rem);line-height:1.1;font-weight:800;letter-spacing:-.03em}
+.head p{margin-top:14px;color:var(--mu)}
+.grid{display:grid;gap:14px}
+.card{position:relative;overflow:hidden;padding:26px;border-radius:var(--r);border:1px solid var(--ln);
+background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 24px 60px -34px #000;transition:border-color .35s}
+.card>*{position:relative}
+.card::before,.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s}
+.card::before{background:radial-gradient(280px circle at var(--mx,50%) var(--my,0%),rgba(212,99,67,.2),transparent 70%)}
+.card::after{padding:1px;background:radial-gradient(200px circle at var(--mx,50%) var(--my,0%),#f6a37f,rgba(212,99,67,0) 70%);
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.card:hover{border-color:rgba(212,99,67,.3)}
+.card:hover::before,.card:hover::after{opacity:1}
+.fi{display:grid;place-items:center;width:52px;height:52px;margin-bottom:18px;border-radius:17px;color:var(--ac2);
+background:rgba(212,99,67,.13);border:1px solid rgba(212,99,67,.35);box-shadow:0 0 28px -6px rgba(212,99,67,.5)}
+.fi .ic{width:25px;height:25px}
+h3{font-size:1.25rem;font-weight:700;letter-spacing:-.01em}
+.card p{margin-top:8px;color:var(--mu);font-size:15px}
+
+/* bento */
+.bento .big h3{font-size:1.6rem}
+.orb{position:relative;height:250px;margin-top:22px;overflow:hidden}
+.core{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd0b8,var(--ac2) 40%,var(--ac));box-shadow:0 0 50px 8px rgba(212,99,67,.6);animation:breathe 3.4s ease-in-out infinite}
+.ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1px dashed rgba(240,138,99,.3);animation:rot 20s linear infinite}
+.r1{width:110px;height:110px;margin:-55px 0 0 -55px}
+.r2{width:176px;height:176px;margin:-88px 0 0 -88px;animation-duration:30s;animation-direction:reverse}
+.r3{width:244px;height:244px;margin:-122px 0 0 -122px;animation-duration:42s}
+.ring i{position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ac2);box-shadow:0 0 12px var(--ac)}
+.ring i+i{top:auto;bottom:-4px;opacity:.6}
+.chip{position:absolute;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#ffd9c7;background:rgba(18,16,15,.85);border:1px solid rgba(212,99,67,.4);animation:bob 5s ease-in-out infinite}
+.c1{left:4%;top:16%}.c2{right:3%;top:42%;animation-delay:-1.7s}.c3{left:10%;bottom:10%;animation-delay:-3.2s}
+
+/* pricing */
+.plan{display:flex;flex-direction:column}
+.plan h3{font-size:1.1rem;color:var(--mu);font-weight:600}
+.price{margin:12px 0 4px;font-size:2.8rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.price small{font-size:1rem;font-weight:600;color:var(--mu);letter-spacing:0}
+.sub{font-size:14px;color:var(--mu);margin:0 0 20px}
+.plan ul{list-style:none;display:grid;gap:14px;margin-bottom:28px;font-size:15px}
+.plan li{display:flex;gap:11px;align-items:flex-start;line-height:1.35}
+.plan li .ic{width:22px;height:22px;padding:4px;margin-top:1px;border-radius:50%;color:var(--ac2);background:rgba(212,99,67,.16);border:1px solid rgba(212,99,67,.3);stroke-width:2.6}
+.plan li b{display:block;font-weight:700}
+.plan li span{display:block;margin-top:2px;font-size:13px;color:var(--mu)}
+.plan .btn{margin-top:auto;width:100%}
+.pop{overflow:visible;border-color:transparent;background:linear-gradient(180deg,rgba(212,99,67,.22),rgba(255,255,255,.03) 70%);
+box-shadow:0 0 0 1px rgba(212,99,67,.35),0 30px 80px -30px rgba(212,99,67,.8),0 0 70px -18px rgba(240,138,99,.5),inset 0 1px 0 rgba(255,255,255,.12)}
+.pop::after{opacity:1;padding:1.5px;background:linear-gradient(135deg,#ffd0b8,var(--ac2) 35%,#8e1f12 70%,var(--ac))}
+.pop h3{color:var(--ac2)}
+.badge{position:absolute;top:0;left:50%;translate:-50% -50%;padding:6px 16px;border-radius:999px;white-space:nowrap;font-size:12px;font-weight:700;color:#fff;
+background:linear-gradient(135deg,var(--ac2),var(--ac));box-shadow:0 8px 22px -6px rgba(212,99,67,.8)}
+
+/* footer */
+footer{padding:36px 0 44px;border-top:1px solid var(--ln);font-size:14px;color:var(--mu)}
+footer .w{display:flex;flex-direction:column;gap:20px}
+.fl{display:flex;flex-wrap:wrap;gap:12px 28px}
+.fl a{text-decoration:none;transition:color .2s}
+.fl a:hover{color:var(--tx)}
+
+/* fix: блок с ID для связи с поддержкой */
+footer .w.uidrow{margin-top:22px;padding-top:18px;border-top:1px solid var(--ln);flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px 12px;font-size:13px}
+.uidrow code{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--tx);padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid var(--ln);word-break:break-all;-webkit-user-select:all;user-select:all}
+.uidrow button{min-height:30px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:var(--tx);font:600 12px var(--f);cursor:pointer;transition:background .2s,border-color .2s}
+.uidrow button:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5)}
+.uidrow button:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+
+/* motion */
+.js .rv{opacity:0;transform:translateY(26px);filter:blur(6px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none;filter:none}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes blink{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@keyframes caret{50%{opacity:0}}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.18)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none;filter:none}}
+
+@media(min-width:560px){.cta{flex-direction:row;max-width:none;justify-content:center}}
+@media(min-width:700px){.pr{grid-template-columns:repeat(2,1fr)}.hero{padding:72px 0 96px}section{padding:76px 0}}
+@media(min-width:760px){nav{display:flex}footer .w{flex-direction:row;justify-content:space-between;align-items:center}
+.bento{grid-template-columns:1.5fr 1fr;grid-template-rows:auto auto}.bento .big{grid-row:span 2;display:flex;flex-direction:column}.bento .big .orb{flex:1;min-height:250px}.card{padding:30px}}
+@media(min-width:1100px){.pr{grid-template-columns:repeat(4,1fr)}.pop{translate:0 -12px}.card.plan{padding:26px}}
+</style>
+</head>
+<body>
+<div class="aur" aria-hidden="true"><div class="pl" data-d=".5"><div class="bl b1"></div></div><div class="pl" data-d="1"><div class="bl b2"></div></div><div class="pl" data-d=".7"><div class="bl b3"></div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.3 8 8 9 4.7-1 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
+<symbol id="tg" viewBox="0 0 24 24"><path d="m22 3-9.5 18-3-7.5L2 10.5 22 3z"/><path d="M22 3 9.5 13.5"/></symbol>
+</svg>
+
+<header>
+  <div class="w">
+    <a class="logo" href="#top" aria-label="Cortex">Cortex<span class="dot"></span></a>
+    <nav aria-label="Разделы"><a href="#features">Преимущества</a><a href="#pricing">Тарифы</a></nav>
+    <a class="btn pri sm" href="app.html">Скачать</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="w">
+      <h1 class="rv">Cortex — <em>твой персональный ИИ без границ</em></h1>
+      <div class="rv" style="--d:.08s"><span class="tag"><i></i>Новинка: теперь с памятью на 20 сообщений</span></div>
+      <p class="lead rv" style="--d:.16s">Быстрый, умный и стильный ассистент: отвечает за секунды, помнит ваш разговор и всегда под рукой.</p>
+      <div class="cta rv" style="--d:.24s">
+        <a class="btn pri pulse" href="app.html"><svg class="ic"><use href="#dl"/></svg>Скачать для Android</a>
+        <a class="btn out" href="https://t.me/" target="_blank" rel="noopener"><svg class="ic"><use href="#tg"/></svg>Попробовать в Telegram</a>
+      </div>
+      <p class="note rv" style="--d:.3s">Бесплатный тариф: 30 000 токенов в день</p>
+      <div class="phone" aria-hidden="true"><div class="scr">
+        <div class="bar"><i></i>Cortex<span>онлайн</span></div>
+        <div class="m u">Составь план изучения английского на месяц</div>
+        <div class="m a">Конечно! Неделя 1: базовые фразы и произношение. Неделя 2: диалоги на каждый день.</div>
+        <div class="m a">Хотите, добавлю напоминания и мини-тесты?</div>
+        <div class="m t"><i></i><i></i><i></i></div>
+      </div></div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="w">
+      <div class="head rv"><h2>Всё, что нужно от ИИ-ассистента</h2><p>Ничего лишнего: только то, что делает работу и учёбу быстрее.</p></div>
+      <div class="grid bento">
+        <article class="card big rv">
+          <div class="fi"><svg class="ic"><use href="#layers"/></svg></div>
+          <h3>Умный контекст</h3>
+          <p>Cortex помнит историю диалога и держит нить разговора, поэтому ничего не приходится объяснять заново.</p>
+          <div class="orb" aria-hidden="true">
+            <div class="ring r3"><i></i></div><div class="ring r2"><i></i><i></i></div><div class="ring r1"><i></i></div><div class="core"></div>
+            <span class="chip c1">Тема: английский</span><span class="chip c2">Цель: 1 месяц</span><span class="chip c3">Напоминания</span>
+          </div>
+        </article>
+        <article class="card rv" style="--d:.1s"><div class="fi"><svg class="ic"><use href="#bolt"/></svg></div><h3>Скорость</h3><p>Ответы приходят за секунды, даже на мобильном интернете. Не нужно ждать — просто спрашивайте.</p></article>
+        <article class="card rv" style="--d:.2s"><div class="fi"><svg class="ic"><use href="#shield"/></svg></div><h3>Безопасность</h3><p>Ключи доступа не хранятся в приложении, а остаются на защищённом сервере.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="w">
+      <div class="head rv"><h2>Выберите свой тариф</h2><p>Начните бесплатно и переходите выше, когда понадобится больше.</p></div>
+      <div class="grid pr">
+        <article class="card plan rv">
+          <h3>Бесплатно</h3>
+          <div class="price">0 ₽</div>
+          <p class="sub">Для знакомства</p>
+          <ul>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>30 000 токенов в день</b><span>Хватит на базовые вопросы</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Память на 20 сообщений</b><span>ИИ помнит контекст диалога</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Базовая модель</b><span>Быстрые ответы</span></div></li>
+          </ul>
+          <a class="btn gray" href="app.html">Скачать бесплатно</a>
+        </article>
+        <article class="card plan rv" style="--d:.08s">
+          <h3>Cortex Light</h3>
+          <div class="price">149 ₽ <small>/ мес</small></div>
+          <p class="sub">Для комфортного общения</p>
+          <ul>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>150 000 токенов в день</b><span>Хватит на учёбу и работу</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Память на 50 сообщений</b><span>Не нужно повторять вопрос</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Без рекламы и ограничений по времени</b><span>Пишите когда удобно, ничто не отвлекает</span></div></li>
+          </ul>
+          <a data-plan="light" data-price="149" class="btn out" href="https://yoomoney.ru/to/4100119708180242/149?label=light_30days" target="_blank" rel="noopener">Выбрать Light</a>
+        </article>
+        <article class="card plan pop rv" style="--d:.16s">
+          <span class="badge">Самый популярный</span>
+          <h3>Cortex Pro</h3>
+          <div class="price">299 ₽ <small>/ мес</small></div>
+          <p class="sub">Для ежедневной работы и сложных задач</p>
+          <ul>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>300 000 токенов в день</b><span>Хватит на ежедневную работу</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Память на 100 сообщений</b><span>ИИ держит контекст длинных диалогов</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Мощные модели</b><span>Решают сложные задачи по коду и математике</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Загрузка файлов и фото</b><span>Анализ документов</span></div></li>
+          </ul>
+          <a data-plan="pro" data-price="299" class="btn pri" href="https://yoomoney.ru/to/4100119708180242/299?label=pro_30days" target="_blank" rel="noopener">Купить Pro</a>
+        </article>
+        <article class="card plan rv" style="--d:.24s">
+          <h3>Cortex Ultra</h3>
+          <div class="price">599 ₽ <small>/ мес</small></div>
+          <p class="sub">Максимальная мощность</p>
+          <ul>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Огромный лимит: 600 000 токенов в день</b><span>Пишите без дневных ограничений</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Всё из Pro</b><span>Каждая функция тарифа Pro уже внутри</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Самые топовые модели (Reasoning)</b><span>Глубокие рассуждения для самых трудных задач</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Приоритетная поддержка</b><span>Отвечаем вам первыми</span></div></li>
+            <li><svg class="ic"><use href="#check"/></svg><div><b>Ранний доступ к новым функциям</b><span>Тестируйте первым</span></div></li>
+          </ul>
+          <a data-plan="ultra" data-price="599" class="btn dark" href="https://yoomoney.ru/to/4100119708180242/599?label=ultra_30days" target="_blank" rel="noopener">Оформить Ultra</a>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="w">
+    <a class="logo" href="#top" aria-label="Cortex">Cortex<span class="dot"></span></a>
+    <div class="fl">
+      <a href="https://t.me/" target="_blank" rel="noopener">Telegram-канал</a>
+      <a href="#">Политика конфиденциальности</a>
+      <a href="mailto:hello@example.com">Связаться с разработчиком</a>
+    </div>
+    <span>© 2026 Cortex</span>
+  </div>
+  <div class="w uidrow">
+    <span>Ваш ID для связи с поддержкой:</span><code id="uid">…</code><button type="button" id="uidCopy">Копировать</button>
+  </div>
+</footer>
+
+<script>
+(function(){
+var d=document,rm=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+(function(){
+  var KEY='kortex_user_id',MERCHANT='4100119708180242';
+  function getUserID(){
+    var id=null;
+    try{id=localStorage.getItem(KEY)}catch(e){}
+    if(!id){
+      id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+        'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+      try{localStorage.setItem(KEY,id)}catch(e){}
+    }
+    return id;
+  }
+  function payUrl(a){
+    return 'https://yoomoney.ru/to/'+MERCHANT+'/'+a.dataset.price+'?label='+encodeURIComponent(getUserID()+'_'+a.dataset.plan);
+  }
+  var uidEl=d.getElementById('uid'),uidBtn=d.getElementById('uidCopy');
+  if(uidEl)uidEl.textContent=getUserID();
+  if(uidBtn)uidBtn.addEventListener('click',function(){
+    var id=getUserID(),done=function(){uidBtn.textContent='Скопировано';setTimeout(function(){uidBtn.textContent='Копировать'},1800)},
+    sel=function(){try{var r=d.createRange();r.selectNodeContents(uidEl);var g=getSelection();g.removeAllRanges();g.addRange(r);uidBtn.textContent='Выделено — скопируйте'}catch(e){}};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(done,sel);else sel();
+  });
+  d.querySelectorAll('a[data-plan]').forEach(function(a){
+    a.href=payUrl(a);
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var w=window.open(payUrl(a),'_blank','noopener');
+      if(!w)location.href=payUrl(a);
+    });
+  });
+})();
+
+var els=d.querySelectorAll('.rv');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  els.forEach(function(el){io.observe(el)});
+}else{els.forEach(function(el){el.classList.add('in')})}
+
+d.querySelectorAll('.card').forEach(function(c){
+  function mv(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}
+  c.addEventListener('pointermove',mv,{passive:true});c.addEventListener('pointerdown',mv,{passive:true});
+});
+
+if(!rm){
+  var pls=[].slice.call(d.querySelectorAll('.pl')),tx=0,ty=0,cx=0,cy=0,on=false;
+  function tick(){
+    cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;var s=scrollY;
+    pls.forEach(function(p){var k=+p.dataset.d;p.style.transform='translate3d('+(-cx*k*90)+'px,'+(-cy*k*90-s*k*.15)+'px,0)'});
+    if(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001){requestAnimationFrame(tick)}else on=false;
+  }
+  function kick(){if(!on){on=true;requestAnimationFrame(tick)}}
+  if(fine)addEventListener('pointermove',function(e){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5;kick()},{passive:true});
+  addEventListener('scroll',function(){var s=scrollY;pls.forEach(function(p){var k=+p.dataset.d;p.style.transform='translate3d('+(-cx*k*90)+'px,'+(-cy*k*90-s*k*.15)+'px,0)'})},{passive:true});
+}
+
+var ph=d.querySelector('.phone'),all=[].slice.call(ph.querySelectorAll('.u,.a')),dots=ph.querySelector('.t'),
+txt=all.map(function(m){return m.textContent.trim()});
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+if(rm){all.forEach(function(m){m.classList.add('show')})}
+else{
+  all.forEach(function(m){m.textContent=''});
+  var type=async function(m,t){m.classList.add('show','ty');m.textContent='';
+    for(var i=1;i<=t.length;i++){m.textContent=t.slice(0,i);await sleep(9+Math.random()*16)}
+    m.classList.remove('ty')};
+  var play=async function(){
+    while(true){
+      all.forEach(function(m){m.classList.remove('show','ty');m.textContent=''});
+      await sleep(500);await type(all[0],txt[0]);
+      await sleep(200);dots.classList.add('show');await sleep(900);dots.classList.remove('show');
+      await type(all[1],txt[1]);await sleep(350);
+      dots.classList.add('show');await sleep(650);dots.classList.remove('show');
+      await type(all[2],txt[2]);await sleep(5000);
+    }
+  };
+  if('IntersectionObserver' in window){
+    var po=new IntersectionObserver(function(es){if(es[0].isIntersecting){play();po.disconnect()}},{threshold:.35});po.observe(ph);
+  }else play();
+}
+})();
+</script>
+</body>
+</html>

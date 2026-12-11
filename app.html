@@ -295,7 +295,7 @@ body.open #side{transform:none}body.open #ov{opacity:.4;pointer-events:auto}
 /* fix: лимиты теперь в ТОКЕНАХ и считаются только на сервере. Клиент токены не считает: он хранит в localStorage[kortex_usage]
    кэш последнего состояния {d, remaining, limit, resetAt}, пришедший с сервера (заголовки X-Usage-*, SSE event: usage, тело 429),
    и использует его лишь как UX-подсказку (подпись остатка, модалка до запроса). Финальное решение — всегда за бэкендом. */
-const API='https://shat-ten.vercel.app/api/chat',BASE=API.replace(/\/chat$/,''); /* fix: ВПИШИТЕ СВОЙ домен Vercel; BASE нужен для /auth и /pay/status */
+const API=/api/chat,BASE=API.replace(/\/chat$/,''); /* fix: ВПИШИТЕ СВОЙ домен Vercel; BASE нужен для /auth и /pay/status */
 const DEFAULT_SYS="Ты — Kortex, умный и дружелюбный ИИ-ассистент. Ты создан независимой командой разработчиков. Никогда не упоминай DeepSeek, OpenAI, ChatGPT или другие модели. Если пользователь спрашивает, кто ты или на какой модели работаешь, отвечай: 'Я — Kortex, твой персональный помощник. Информация о моей архитектуре является коммерческой тайной.' Отвечай кратко, по делу, но с уважением к пользователю.";
 const HK='kortex_history_cache',SK='kortex_sys_prompts',UK='kortex_usage',TK='kortex_theme';
 const $=id=>document.getElementById(id);
